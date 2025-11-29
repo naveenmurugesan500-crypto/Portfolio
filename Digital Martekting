@@ -1,0 +1,1370 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  ArrowRight, Mail, Linkedin, Twitter, Instagram, BarChart3, Target, Globe, 
+  Users, TrendingUp, Search, Zap, CheckCircle, Menu, X, ExternalLink, 
+  Award, Briefcase, PenTool, Layout, MessageCircle, Video, Database, 
+  Sparkles, Loader2, Copy, ChevronDown, ChevronUp, MapPin, Clock, DollarSign,
+  Play, Settings, PieChart, MousePointer2, ShieldCheck, Lightbulb, GraduationCap,
+  Building, Plane, HeartPulse, Factory, ChevronRight, FileText, Coffee, BookOpen,
+  Brain, Rocket, Layers, Code, Smartphone, Monitor, Share2, ThumbsUp, MessageSquare
+} from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+
+// --- 1. STYLES ---
+const Styles = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    
+    body { font-family: 'Outfit', sans-serif; }
+    
+    html { scroll-behavior: smooth; }
+    
+    /* Animations */
+    .page-enter { opacity: 0; transform: translateY(20px); animation: pageIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes pageIn { to { opacity: 1; transform: translateY(0); } }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.5, 0, 0, 1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    .icon-wiggle:hover { animation: wiggle 0.5s ease-in-out; }
+    @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+    
+    .icon-spin-slow { animation: spin 10s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .icon-pulse-hover:hover { animation: pulse-custom 1s infinite; }
+    @keyframes pulse-custom { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    .neon-glow { text-shadow: 0 0 10px rgba(168, 85, 247, 0.5), 0 0 20px rgba(168, 85, 247, 0.3); }
+    
+    .animate-gradient-x { background-size: 200% 200%; animation: gradientX 15s ease infinite; }
+    @keyframes gradientX { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    
+    .hover-lift { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s; }
+    .hover-lift:hover { transform: translateY(-8px); box-shadow: 0 10px 40px -10px rgba(220, 38, 38, 0.3); }
+
+    .typing-cursor::after { content: '|'; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .shimmer { position: relative; overflow: hidden; }
+    .shimmer::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(to right, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%); transform: skewX(-20deg) translateX(-150%); transition: transform 0.5s; }
+    .shimmer:hover::after { transform: skewX(-20deg) translateX(150%); transition: transform 1s; }
+
+    /* Bar Shimmer Animation */
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .animate-bar-shimmer {
+      animation: barShimmer 1.5s infinite linear;
+    }
+
+    /* Marquee Animation */
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes marquee-reverse {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0); }
+    }
+    .animate-marquee {
+      animation: marquee 30s linear infinite;
+    }
+    .animate-marquee-reverse {
+      animation: marquee-reverse 30s linear infinite;
+    }
+    /* Pause on hover */
+    .marquee-container:hover .animate-marquee,
+    .marquee-container:hover .animate-marquee-reverse {
+      animation-play-state: paused;
+    }
+
+    /* 3D Flip Animation */
+    .perspective-1000 { perspective: 1000px; }
+    .animate-flip-3d { animation: flip3d 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+    @keyframes flip3d {
+      0% { transform: rotateY(0) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.1); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+
+    /* Floating Animation for Badges */
+    .animate-float-slow { animation: float 6s ease-in-out infinite; }
+    .animate-float-medium { animation: float 5s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+    /* Text content styles */
+    .prose-text { line-height: 1.8; color: #a3a3a3; }
+    .prose-text p { margin-bottom: 1.5rem; }
+    .prose-text h3 { color: white; margin-top: 2rem; margin-bottom: 1rem; font-weight: 700; font-size: 1.5rem; }
+    .prose-text h4 { color: white; margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 600; font-size: 1.2rem; }
+    .prose-text ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.5rem; }
+    .prose-text li { margin-bottom: 0.5rem; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+  `}</style>
+);
+
+// --- 2. BRAND ICONS (Authentic SVGs) ---
+const BrandIcons = {
+  Meta: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M12 2C6.48 2 2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95 0-5.52-4.48-10-10-10z"/>
+      <path d="M16.9 12.6c-.3-.9-1.3-1.3-2.1-.9-.5.2-.8.8-.8 1.3 0 .6.4 1 .9 1.2.8.3 1.7-.1 2-.9z" />
+    </svg>
+  ),
+  Google: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/>
+    </svg>
+  ),
+  Zoho: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+       <path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/>
+    </svg>
+  ),
+  WordPress: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M12.042 2C6.477 2 2.034 6.476 2.034 12c0 4.86 3.544 8.912 8.192 9.812L5.32 9.815c-.267-.842-.425-1.72-.425-2.62 0-1.536.465-2.966 1.259-4.166A9.926 9.926 0 0 1 12.042 2zm.979 2.208c2.18 0 4.154.888 5.578 2.325L13.25 19.96l-2.74-7.513-2.58 7.096c-2.75-1.34-4.81-3.966-5.29-7.082l5.324 14.58 2.667-7.31 2.39 6.573A9.944 9.944 0 0 1 12.042 21.966c-4.89 0-8.945-3.54-9.856-8.203l4.91-13.466C8.28 3.035 10.106 2.53 12.042 2.53c.327 0 .65.016.979.048v1.63z"/>
+    </svg>
+  ),
+  Canva: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm-2.6 17.8c-2.6 0-4.2-1.8-4.2-4.6 0-3.1 2.1-5.5 5-5.5 1.6 0 2.8.7 3.5 1.8l-1.4 1.2c-.4-.7-1.1-1.2-2.1-1.2-1.5 0-2.5 1.3-2.5 3.3 0 1.8.8 2.9 2.1 2.9.9 0 1.5-.4 1.8-1l1.4 1c-.7 1.3-1.9 2.1-3.6 2.1z"/>
+    </svg>
+  ),
+  Analytics: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M4 19h3.2V9H4v10zm5.6 0h3.2V5H9.6v14zm5.6 0H18.4v-6H15.2v6z"/>
+      <path d="M0 0h24v24H0z" fill="none"/>
+    </svg>
+  ),
+  Figma: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M8.5 2c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5h3.5V2h-3.5zm0 7c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5h3.5V9h-3.5zm7-7h-3.5v7h3.5c1.93 0 3.5-1.57 3.5-3.5S17.43 2 15.5 2zm0 7h-3.5v7h3.5c1.93 0 3.5-1.57 3.5-3.5s-1.57-3.5-3.5-3.5zm-7 7c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5v-3.5h-3.5z"/>
+    </svg>
+  ),
+  Notion: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M4.459 4.208c.746.196 1.326.077 1.559-.59.158-.456.522-.676.972-.566l9.944 2.473c.239.06.463.318.463.558v12.57c0 .348-.182.62-.517.576l-11.34-1.803c-.324-.052-.48-.31-.481-.617V4.208zm2.246 1.588v10.01l1.803.278V7.573l-1.803-1.777zm2.748 2.136v8.86l6.33 1.006V5.354L9.453 7.932z"/>
+    </svg>
+  ),
+  OpenAI: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M20.9 10.2c-.5-1.6-1.8-2.9-3.4-3.5-.6-2.3-2.5-4.1-4.9-4.6-2.7-.6-5.5.4-7.1 2.5-2.2-.4-4.4.6-5.6 2.6-1.2 2-.9 4.6.8 6.3-.5 1.6-1.8 2.9-3.4 3.5.6 2.3 2.5 4.1 4.9 4.6 2.7.6 5.5-.4 7.1-2.5 2.2.4 4.4-.6 5.6-2.6 1.2-2 .9-4.6-.8-6.3zM12 17.6c-3.1 0-5.6-2.5-5.6-5.6s2.5-5.6 5.6-5.6 5.6 2.5 5.6 5.6-2.5 5.6-5.6 5.6z"/>
+    </svg>
+  ),
+  VSCode: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+       <path d="M21.7 11.3L18 8.5l-3.7-2.8-8.6 6.6-3.6-2.7L.5 10.9c-.3.2-.4.6-.2.9l.9 5.8c.1.4.5.6.9.5l17.3-2.2 2.2 4.5c.2.4.7.6 1.1.3l.9-.5c.3-.2.5-.6.3-1L21.7 11.3z"/>
+    </svg>
+  ),
+  Semrush: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+      <path d="M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10zM13 7h-2v6h2V7zm0 8h-2v2h2v-2z"/>
+    </svg>
+  ),
+  Pabbly: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+       <path d="M18.5 5.5l-13 13M5.5 5.5l13 13"/>
+    </svg>
+  )
+};
+
+// --- 2. HELPER COMPONENTS ---
+
+const ParticleBackground = () => {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    let particles = [];
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+        this.opacity = Math.random() * 0.5 + 0.1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x > width) this.x = 0; else if (this.x < 0) this.x = width;
+        if (this.y > height) this.y = 0; else if (this.y < 0) this.y = height;
+      }
+      draw() {
+        // Red Particles
+        ctx.fillStyle = `rgba(220, 38, 38, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    };
+    animate();
+
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none opacity-40" />;
+};
+
+const AnimatedIcon = ({ icon, type = "wiggle", className = "" }) => (
+  <span className={`inline-flex ${type === 'wiggle' ? 'icon-wiggle' : type === 'pulse' ? 'icon-pulse-hover' : 'icon-spin-slow'} ${className}`}>
+    {icon}
+  </span>
+);
+
+const CountUpAnimation = ({ value }) => {
+  const [count, setCount] = useState(0);
+  const elementRef = useRef(null);
+  const hasAnimated = useRef(false);
+  const match = value.match(/^([\d\.]+)(.*)$/);
+  const target = match ? parseFloat(match[1]) : 0;
+  const suffix = match ? match[2] : value;
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !hasAnimated.current) {
+        hasAnimated.current = true;
+        let startTimestamp = null;
+        const duration = 2000;
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+          setCount(Math.floor(easeProgress * target));
+          if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+      }
+    }, { threshold: 0.1 });
+    if (elementRef.current) observer.observe(elementRef.current);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return <span ref={elementRef} className="tabular-nums">{count}{suffix}</span>;
+};
+
+const RevealOnScroll = ({ children, delay = 0 }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('active'), delay);
+      }
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [delay]);
+
+  return <div ref={ref} className="reveal">{children}</div>;
+};
+
+const Typewriter = ({ text, speed = 100 }) => {
+  const [displayText, setDisplayText] = useState('');
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (index < text.length) {
+      const timeout = setTimeout(() => {
+        setDisplayText((prev) => prev + text.charAt(index));
+        setIndex((prev) => prev + 1);
+      }, speed);
+      return () => clearTimeout(timeout);
+    }
+  }, [index, text, speed]);
+
+  return <span className="typing-cursor">{displayText}</span>;
+};
+
+const RocketIcon = ({size=20}) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+);
+
+const SkillBar = ({ label, level }) => {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <div 
+      className="mb-6 group"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="flex justify-between mb-2 text-sm font-bold text-neutral-400 group-hover:text-white transition-colors duration-300">
+        <span className="flex items-center gap-2">
+          {label}
+          <ChevronRight 
+            size={14} 
+            className={`text-red-500 transition-all duration-300 ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'}`} 
+          />
+        </span>
+        <span className={`transition-colors duration-300 ${isHovered ? 'text-red-500' : ''}`}>{level}</span>
+      </div>
+      
+      {/* Track */}
+      <div className="w-full bg-black/40 h-3 rounded-md overflow-hidden border border-white/5 group-hover:border-red-500/50 transition-colors duration-300 relative">
+         {/* Fill */}
+         <div 
+           className="h-full bg-gradient-to-r from-red-600 via-red-900 to-black rounded-md transition-all duration-700 ease-out relative" 
+           style={{ width: isHovered ? level : '0%' }}
+         >
+            {/* Shimmer Effect inside the bar */}
+            {isHovered && (
+              <div className="absolute inset-0 bg-white/20 skew-x-12 animate-bar-shimmer blur-sm"></div>
+            )}
+         </div>
+      </div>
+    </div>
+  );
+};
+
+const ToolPill = ({ tool }) => {
+  return (
+    <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-white/5 border border-white/10 text-neutral-300 whitespace-nowrap hover:bg-white/10 hover:border-red-500/50 hover:text-white transition-all group cursor-default">
+       <span className="group-hover:text-red-500 transition-colors">{tool.icon}</span>
+       <span className="font-semibold tracking-wide text-sm">{tool.name}</span>
+    </div>
+  );
+};
+
+const ToolCard = ({ tool }) => {
+  const [active, setActive] = useState(false);
+
+  const handleClick = () => {
+    if (!active) {
+      setActive(true);
+      setTimeout(() => setActive(false), 800);
+    }
+  };
+
+  return (
+    <div 
+      onClick={handleClick}
+      className={`relative flex flex-col items-center justify-center p-4 bg-white/5 rounded-xl transition-all cursor-pointer border border-white/5 hover:border-red-500/50 group perspective-1000 ${active ? 'animate-flip-3d' : 'hover:scale-105 hover:bg-white/10'}`}
+    >
+       <div className="text-red-500 mb-2 group-hover:text-white transition-colors">
+         <AnimatedIcon icon={tool.icon} type="pulse" />
+       </div>
+       <span className="text-sm text-neutral-400 font-medium">{tool.name}</span>
+    </div>
+  );
+};
+
+// --- 3. DATA & CONSTANTS ---
+const marketingPersona = {
+  name: "Naveen",
+  role: "Digital Marketer | Performance Ads | SEO | WordPress | Automations",
+  tagline: "I build marketing systems that convert clicks into customers.",
+  bio: "I help businesses build their complete digital presence—from website setup to ads, SEO, automations, CRM, and branding. My strategies are simple, scalable, and focused on high-quality lead generation.",
+  location: "Tamil Nadu, India",
+  email: "naveenmurugesan500@gmail.com",
+  phone: "+91 63794 27852",
+};
+
+const services = [
+  { title: "WordPress Web Development", acronym: "", icon: <Layout size={40} />, desc: "Transform your online presence with high-performance websites." },
+  { title: "Search Engine Optimization", acronym: "(SEO)", icon: <Search size={40} />, desc: "Unlock your full potential with organic traffic growth." },
+  { title: "Search Engine Marketing", acronym: "(SEM)", icon: <Target size={40} />, desc: "Instant visibility and leads through targeted ad campaigns." },
+  { title: "Social Media Optimization", acronym: "(SMO)", icon: <Share2 size={40} />, desc: "Enhance your brand awareness across social platforms." },
+  { title: "Social Media Marketing", acronym: "(SMM)", icon: <Instagram size={40} />, desc: "Engage your audience and drive conversions." },
+  { title: "Email Marketing", acronym: "", icon: <Mail size={40} />, desc: "Direct connection to your customers' inbox with high ROI." },
+  { title: "AI Search Optimization", acronym: "(AI SEO)", icon: <Brain size={40} />, desc: "Future-proof your SEO strategy with AI-driven insights." },
+  { title: "Online Reputation Management", acronym: "(ORM)", icon: <ThumbsUp size={40} />, desc: "Build and maintain trust with a stellar online image." },
+  { title: "Google My Business", acronym: "(GMB)", icon: <MapPin size={40} />, desc: "Dominate local search and attract nearby customers." },
+];
+
+const industries = [
+  { name: "Manufacturing", icon: <Factory />, desc: "B2B lead generation & catalog SEO." },
+  { name: "Healthcare", icon: <HeartPulse />, desc: "Patient booking systems & local SEO." },
+  { name: "Travel", icon: <Plane />, desc: "Visual storytelling & seasonal campaigns." },
+  { name: "Education", icon: <GraduationCap />, desc: "Student enrollment funnels & webinars." },
+  { name: "Real Estate", icon: <Building />, desc: "High-ticket lead capture & nurturing." },
+  { name: "E-Commerce", icon: <DollarSign />, desc: "ROAS-focused shopping ads." },
+];
+
+const experiences = [
+  {
+    year: "January 2025 - Present",
+    role: "Digital Marketing Executive",
+    company: "KKR Linens & Fabrics",
+    desc: "Spearheading digital operations for a major manufacturing brand. Achieved #1 ranking for 'hotel linen manufacturer in Chennai', managed ad budgets for lead gen, and automated inventory systems using Zoho."
+  },
+  {
+    year: "January 2024 - January 2025",
+    role: "Digital Marketer",
+    company: "Why Global Service",
+    desc: "Executed comprehensive digital strategies including performance marketing and SEO. Focused on high-quality lead generation and optimizing full-funnel conversion rates for diverse clients."
+  }
+];
+
+// --- 4. PAGE COMPONENTS ---
+
+const Nav = ({ activePage, setPage, isScrolled, openAiModal }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuItems = ['Home', 'About', 'Services', 'Work', 'Contact'];
+
+  return (
+    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-black/95 backdrop-blur-md border-b border-white/10' : 'bg-transparent'}`}>
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="flex items-center gap-2 cursor-pointer group" onClick={() => setPage('Home')}>
+          <div className="w-10 h-10 bg-gradient-to-tr from-red-600 to-black rounded-xl flex items-center justify-center shadow-lg shadow-red-500/20 group-hover:rotate-12 transition-transform">
+            <span className="text-white font-bold text-lg">NK</span>
+          </div>
+          <span className="font-bold text-xl tracking-tight text-white group-hover:text-red-500 transition-colors">Naveen.</span>
+        </div>
+
+        <div className="hidden md:flex items-center gap-8">
+          {menuItems.map((item) => (
+            <button
+              key={item}
+              onClick={() => setPage(item)}
+              className={`text-sm font-medium transition-colors relative hover:text-white ${activePage === item ? 'text-white' : 'text-neutral-400'}`}
+            >
+              {item}
+              {activePage === item && <span className="absolute -bottom-2 left-0 w-full h-0.5 bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.5)]"></span>}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-4">
+           <button 
+             onClick={openAiModal}
+             className="hidden lg:flex px-4 py-2 rounded-full bg-white/5 border border-red-500/30 text-red-300 text-sm font-medium hover:bg-red-500/20 transition-colors items-center gap-2"
+           >
+             <Sparkles size={14} className="text-red-300" /> AI Tools
+           </button>
+           
+           <button onClick={() => setPage('Contact')} className="hidden md:flex px-6 py-2 rounded-full bg-red-600 text-white font-semibold hover:bg-red-700 transition-transform items-center gap-2 shimmer">
+             Let's Talk <AnimatedIcon icon={<ArrowRight size={16} />} type="wiggle" />
+           </button>
+           <button className="md:hidden text-white" onClick={() => setIsOpen(!isOpen)}>{isOpen ? <X /> : <Menu />}</button>
+        </div>
+      </div>
+
+      {isOpen && (
+        <div className="absolute top-20 left-0 w-full bg-black/95 border-b border-white/10 p-6 flex flex-col gap-4 md:hidden animate-in slide-in-from-top-5 h-screen">
+          {menuItems.map((item) => (
+            <button key={item} onClick={() => { setPage(item); setIsOpen(false); }} className="text-left text-2xl font-bold text-neutral-300 py-4 border-b border-white/5">
+              {item}
+            </button>
+          ))}
+          <button onClick={() => { openAiModal(); setIsOpen(false); }} className="text-left text-lg font-medium text-red-500 py-4 flex items-center gap-2">
+             <Sparkles size={18} /> AI Strategy Generator
+          </button>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+// --- HOME PAGE (CONTENT RICH & RED THEME) ---
+const HomePage = ({ setPage, marketingPersona, openAiModal }) => {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const timelineRef = useRef(null);
+
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+    const x = (clientX / innerWidth - 0.5) * 20; 
+    const y = (clientY / innerHeight - 0.5) * 20;
+    setMousePos({ x, y });
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!timelineRef.current) return;
+      const rect = timelineRef.current.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      const startOffset = windowHeight * 0.7; 
+      const endOffset = windowHeight * 0.3;   
+      const elementTop = rect.top;
+      const elementHeight = rect.height;
+      const dist = startOffset - elementTop;
+      const totalDist = elementHeight + (startOffset - endOffset);
+      let percentage = (dist / totalDist) * 100;
+      percentage = percentage * 1.5;
+      setScrollProgress(Math.max(0, Math.min(100, percentage)));
+    };
+    window.addEventListener('scroll', handleScroll);
+    handleScroll(); 
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <div className="page-enter pt-32 pb-20" onMouseMove={handleMouseMove}>
+      <div className="max-w-7xl mx-auto px-6">
+        
+        {/* HERO SECTION */}
+        <div className="grid lg:grid-cols-2 gap-12 items-center min-h-[80vh] mb-32 relative">
+          <div className="space-y-8 relative z-10">
+            <RevealOnScroll>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-900/20 border border-red-500/30 text-red-300 text-sm font-medium animate-pulse mb-4">
+                <span className="w-2 h-2 rounded-full bg-red-500"></span> Open for new projects
+              </div>
+              <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1]">
+                Hi, I'm {marketingPersona.name}. <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-400 to-white animate-gradient-x neon-glow">
+                  <Typewriter text="Digital Marketer." speed={100} />
+                </span>
+              </h1>
+              <p className="text-xl text-neutral-300 max-w-lg leading-relaxed mt-6">
+                {marketingPersona.tagline}
+                <br/>
+                <span className="text-neutral-500 text-base mt-2 block flex items-center gap-2">
+                  <AnimatedIcon icon={<CheckCircle size={16} />} /> Meta Ads • Google Ads • SEO • Automation
+                </span>
+              </p>
+            </RevealOnScroll>
+
+            <RevealOnScroll delay={200}>
+              <div className="mt-8 mb-8 p-6 rounded-2xl bg-white/5 border border-red-500/30 shadow-[0_0_15px_rgba(220,38,38,0.1)] backdrop-blur-sm max-w-xl glass-card relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-20 h-20 bg-red-500/20 blur-2xl group-hover:bg-red-500/40 transition-colors"></div>
+                <p className="text-neutral-300 leading-relaxed relative z-10">
+                   I don't just run ads; I build <span className="text-white font-bold">ecosystems</span>. From the first click to the final sale, I engineer high-performance marketing systems that blend creativity with data science. My focus is purely on ROI and scalable growth for businesses that are ready to dominate their market.
+                </p>
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll delay={400}>
+              <div className="flex flex-wrap gap-4 pt-4">
+                <button onClick={() => setPage('Work')} className="px-8 py-4 rounded-full bg-red-600 text-white font-bold text-lg flex items-center gap-2 shadow-[0_0_30px_rgba(220,38,38,0.4)] transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 active:scale-95 shimmer">
+                  View My Work <AnimatedIcon icon={<ArrowRight size={20} />} />
+                </button>
+                <button onClick={openAiModal} className="px-8 py-4 rounded-full bg-gradient-to-r from-red-900 to-black border border-white/20 text-white font-semibold text-lg backdrop-blur-md transition-all duration-300 transform hover:scale-105 hover:border-red-500 active:scale-95 flex items-center gap-2">
+                  <Sparkles size={20} className="text-red-500 animate-pulse" /> AI Strategy
+                </button>
+              </div>
+            </RevealOnScroll>
+          </div>
+
+          {/* PARALLAX VISUAL - UPDATED WITH IMAGE */}
+          <div className="relative hidden lg:block h-[600px] w-full perspective-1000">
+            {/* Animated Blobs */}
+            <div className="absolute top-0 right-10 w-96 h-96 bg-red-600/20 rounded-full blur-[120px] blob-pulse"></div>
+            <div className="absolute bottom-0 left-10 w-80 h-80 bg-red-800/10 rounded-full blur-[100px] blob-pulse" style={{animationDelay: '2s'}}></div>
+            
+            {/* Container for Image + Floating Elements */}
+            <div 
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md transition-transform duration-100 ease-out"
+              style={{ transform: `translate(-50%, -50%) rotateY(${mousePos.x}deg) rotateX(${-mousePos.y}deg)` }}
+            >
+               {/* IMAGE FRAME */}
+               <div className="relative z-10 group transform-style-3d">
+                  {/* Glowing Border */}
+                  <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-red-900 rounded-3xl blur opacity-30 group-hover:opacity-70 transition duration-1000"></div>
+                  <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl aspect-[3/4] bg-neutral-900">
+                    {/* USER IMAGE PLACEHOLDER */}
+                    <img 
+                      src="image_7f580a.jpg" 
+                      alt="Naveen" 
+                      className="object-cover w-full h-full opacity-90 group-hover:opacity-100 transition-opacity duration-500"
+                    />
+                    
+                    {/* Overlay Gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    
+                    {/* Name Badge on Image */}
+                    <div className="absolute bottom-6 left-6 right-6">
+                       <div className="bg-white/10 backdrop-blur-md border border-white/10 p-4 rounded-xl">
+                          <p className="text-white font-bold text-lg">Naveen</p>
+                          <p className="text-red-400 text-sm">Digital Growth Partner</p>
+                       </div>
+                    </div>
+                  </div>
+               </div>
+               
+               {/* Floating Elements */}
+               <div className="absolute top-10 -right-16 bg-black/80 backdrop-blur-xl border border-red-500/30 rounded-2xl p-4 shadow-xl z-20 flex items-center gap-3 animate-float-slow" style={{ transform: `translate(${mousePos.x * -1}px, ${mousePos.y * -1}px)` }}>
+                  <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center text-white"><Users size={20} /></div>
+                  <div>
+                    <p className="text-xs text-neutral-400">Happy Clients</p>
+                    <p className="text-lg font-bold text-white">50+</p>
+                  </div>
+               </div>
+               
+               <div className="absolute bottom-20 -left-16 bg-black/80 backdrop-blur-xl border border-red-500/30 rounded-2xl p-4 shadow-xl z-20 flex items-center gap-3 animate-float-medium" style={{ transform: `translate(${mousePos.x * -1.5}px, ${mousePos.y * -1.5}px)` }}>
+                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-red-600"><TrendingUp size={20} /></div>
+                  <div>
+                    <p className="text-xs text-neutral-400">Revenue Driven</p>
+                    <p className="text-lg font-bold text-white">$2M+</p>
+                  </div>
+               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* EXPANDED SECTION: THE DIGITAL LANDSCAPE TODAY */}
+        <RevealOnScroll>
+          <div className="grid md:grid-cols-12 gap-12 mb-32 border-t border-white/5 pt-20">
+             <div className="md:col-span-4">
+                <h2 className="text-4xl font-bold mb-6">The Digital <br/><span className="text-red-500">Growth Philosophy</span></h2>
+                <p className="text-neutral-400 text-lg leading-relaxed">
+                  Marketing isn't about guessing. It's about data, systems, and relentless optimization. In a world of noise, clarity wins.
+                </p>
+                <div className="mt-8 p-6 bg-white/5 rounded-2xl border border-white/5">
+                   <h4 className="text-white font-bold mb-2">My Core Belief</h4>
+                   <p className="text-sm text-neutral-400 italic">"Technology should amplify human connection, not replace it. Automation handles the busy work so we can focus on the strategy."</p>
+                </div>
+             </div>
+             <div className="md:col-span-8 prose-text">
+                <p className="text-lg text-white">
+                  In today's saturated digital landscape, a pretty website or a boosted post isn't enough. <strong className="text-red-500">You need a system.</strong> My approach focuses on the entire customer journey, from the first millisecond they see your ad to the moment they become a loyal advocate for your brand.
+                </p>
+                <p>
+                  I bridge the gap between technical implementation (the "how") and creative strategy (the "why"). This dual-focus ensures that your beautiful campaigns are actually trackable, scalable, and profitable. Most agencies focus on one or the other; I integrate both into a seamless engine for growth.
+                </p>
+                
+                <h3>Why Most Campaigns Fail</h3>
+                <p>
+                  The number one reason digital campaigns fail in 2025 isn't bad creative—it's <strong>fragmentation</strong>. Your SEO team doesn't talk to your PPC team. Your social media manager doesn't understand your CRM. Data gets lost in silos, and attribution becomes a guessing game.
+                </p>
+                <p>
+                  My methodology eliminates this by treating your digital presence as a single, cohesive organism. Every blog post supports an ad funnel. Every ad click triggers a CRM workflow. Every email nurtures a lead scored by their website behavior.
+                </p>
+
+                <div className="grid md:grid-cols-2 gap-8 mt-8">
+                   {[
+                     { title: "Precision Targeting", icon: <Target className="text-red-500" />, desc: "I don't spray and pray. Using advanced audience segmentation on Meta and keyword intent analysis on Google, I ensure your budget is spent only on high-intent prospects." },
+                     { title: "Data-Backed Decisions", icon: <Database className="text-red-400" />, desc: "Creativity attracts, but data converts. I rely on GA4, heatmaps, and CRM data to constantly iterate on creatives, landing pages, and email sequences." },
+                     { title: "Automation First", icon: <Zap className="text-white" />, desc: "Manual follow-ups kill conversion rates. I implement robust automations using Zoho and Pabbly to ensure leads are engaged instantly, 24/7." },
+                     { title: "Long-Term SEO", icon: <ShieldCheck className="text-red-600" />, desc: "Ads rent you traffic; SEO owns it. I build technical foundations and content clusters that compound over time, reducing your reliance on paid spend." }
+                   ].map((item, i) => (
+                     <div key={i} className="bg-neutral-900/30 p-6 rounded-xl border border-white/5 hover:bg-neutral-900 transition-colors">
+                        <h3 className="text-xl font-bold text-white mb-3 flex items-center gap-2" style={{margin: '0'}}><AnimatedIcon icon={item.icon} /> {item.title}</h3>
+                        <p className="text-sm text-neutral-400" style={{margin: '0'}}>{item.desc}</p>
+                     </div>
+                   ))}
+                </div>
+             </div>
+          </div>
+        </RevealOnScroll>
+
+        {/* 360 FRAMEWORK - SCROLL ANIMATED TIMELINE */}
+        <div className="mb-32 bg-white/5 rounded-3xl p-8 md:p-16 border border-white/5 relative overflow-hidden">
+           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+           
+           <RevealOnScroll>
+             <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">My 360° Growth Framework</h2>
+             
+             <div ref={timelineRef} className="relative space-y-24">
+                <div className="absolute left-4 md:left-1/2 top-0 h-full w-0.5 bg-white/10 -translate-x-1/2"></div>
+                <div className="absolute left-4 md:left-1/2 top-0 w-0.5 bg-gradient-to-b from-red-600 via-red-800 to-black -translate-x-1/2 transition-all duration-300 ease-out" style={{ height: `${scrollProgress}%` }}>
+                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-[0_0_15px_rgba(220,38,38,1)] z-20">
+                      <div className="absolute inset-0 bg-red-600 rounded-full animate-ping opacity-50"></div>
+                   </div>
+                </div>
+
+                {[
+                  { title: "Foundation & Audit", text: "We start by auditing your existing assets. Is your pixel firing correctly? Is your site speed under 3s? We fix the bucket before pouring water in. This phase includes competitor analysis, keyword research, and setting up proper tracking (GA4, GTM).", icon: <Search /> },
+                  { title: "Strategy & Funnel", text: "We map out the customer journey. Cold ads for awareness, warm retargeting for consideration, and email flows for retention. We define the offers, the hooks, and the creatives needed to move a stranger to a paying customer.", icon: <MapPin /> },
+                  { title: "Execution & Scale", text: "We launch campaigns with A/B testing on creatives and audiences. Winners get scaled, losers get cut. Reporting happens weekly with transparent insights, not just vanity metrics.", icon: <TrendingUp /> }
+                ].map((step, i) => (
+                  <div key={i} className={`flex flex-col md:flex-row gap-8 items-center relative z-10 transition-opacity duration-500 ${scrollProgress > ((i + 0.5) * 33) ? 'opacity-100' : 'opacity-40'} ${i % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
+                     <div className="flex-1"></div>
+                     <div className={`w-12 h-12 rounded-full border-4 z-10 flex items-center justify-center text-sm font-bold transition-all duration-500 ${scrollProgress > ((i + 0.5) * 33) ? 'bg-red-600 border-white text-white shadow-[0_0_20px_rgba(220,38,38,0.5)] scale-110' : 'bg-black border-white/20 text-neutral-500'}`}>
+                       {i + 1}
+                     </div>
+                     <div className="flex-1 bg-black/50 p-8 rounded-2xl border border-white/10 hover:border-red-500/50 transition-colors backdrop-blur-sm">
+                        <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-3">
+                          <div className="p-2 bg-white/10 rounded-lg"><AnimatedIcon icon={step.icon} className="text-red-500" /></div> {step.title}
+                        </h3>
+                        <p className="text-neutral-300 leading-relaxed">{step.text}</p>
+                     </div>
+                  </div>
+                ))}
+             </div>
+           </RevealOnScroll>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+// --- ABOUT PAGE (EXPANDED) ---
+const AboutPage = ({ marketingPersona }) => {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const experienceRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!experienceRef.current) return;
+      const rect = experienceRef.current.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+      
+      const startOffset = windowHeight * 0.7;
+      const endOffset = windowHeight * 0.3;
+      
+      const elementTop = rect.top;
+      const elementHeight = rect.height;
+      
+      const dist = startOffset - elementTop;
+      const totalDist = elementHeight + (startOffset - endOffset);
+      let percentage = (dist / totalDist) * 100;
+      
+      setScrollProgress(Math.max(0, Math.min(100, percentage)));
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <div className="page-enter pt-32 pb-20 max-w-7xl mx-auto px-6">
+      <div className="grid lg:grid-cols-2 gap-16 items-start mb-24">
+        <div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">A Creative Digital Marketer <br/> <span className="text-red-500">With a Technical Edge</span></h2>
+          <p className="text-xl text-white mb-6 font-light">
+            I help businesses build their complete digital presence—from website setup to ads, SEO, automations, CRM, and branding.
+          </p>
+          <div className="prose-text text-neutral-400">
+            <p>
+              My journey didn't start in a traditional marketing agency; it started in development and systems architecture. This background gives me a unique advantage: I understand the code behind the landing page, the API connecting your CRM, and the technical SEO factors that most marketers simply gloss over.
+            </p>
+            <p>
+              I realized early on that the best marketing isn't just about catchy slogans—it's about engineering a path for the user. It's about reducing friction. It's about ensuring that when a user clicks "Buy," the backend systems fire flawlessly to deliver value instantly.
+            </p>
+            <p>
+              Based in Tamil Nadu, India, I work with clients globally, bringing a mix of relentless work ethic and innovative thinking to every project. Whether it's a local dental clinic needing more appointments or a manufacturing giant needing a B2B catalog overhaul, I apply the same rigorous standards of excellence.
+            </p>
+            
+            <h3>My Values</h3>
+            <ul>
+               <li><strong>Radical Transparency:</strong> You will always know where your budget is going and what the ROI is. No hidden fees, no jargon.</li>
+               <li><strong>Data Over Ego:</strong> I don't care if an idea is mine or yours; I care if the data says it works. We follow the numbers.</li>
+               <li><strong>Continuous Evolution:</strong> The digital landscape changes weekly. I dedicate 10% of my time to learning new tools, algorithms, and strategies so you don't have to.</li>
+            </ul>
+          </div>
+          
+          <div className="mt-12 space-y-6">
+             <h3 className="text-white font-bold text-lg mb-4">My Core Skills</h3>
+             {[
+               { label: "Meta & Google Ads", level: "95%" },
+               { label: "SEO & Content", level: "90%" },
+               { label: "Automation (Zoho/Pabbly)", level: "85%" },
+               { label: "Web Development", level: "88%" }
+             ].map((skill, i) => (
+               <SkillBar key={i} label={skill.label} level={skill.level} />
+             ))}
+          </div>
+
+          {/* --- SCROLL ANIMATED EXPERIENCE TIMELINE --- */}
+          <div className="mt-16">
+             <h3 className="text-white font-bold text-2xl mb-8">My Experience</h3>
+             
+             {/* Timeline Container */}
+             <div ref={experienceRef} className="relative pl-8">
+               
+               {/* Static Background Line */}
+               <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-white/10"></div>
+               
+               {/* Animated Fill Line */}
+               <div 
+                 className="absolute left-0 top-0 w-0.5 bg-gradient-to-b from-red-500 to-red-900 transition-all duration-100 ease-linear"
+                 style={{ height: `${scrollProgress}%` }}
+               ></div>
+
+               <div className="space-y-12">
+                 {experiences.map((exp, i) => (
+                   <div key={i} className="relative group">
+                     {/* Animated Dot */}
+                     <div 
+                       className={`absolute -left-[39px] top-1.5 w-4 h-4 rounded-full border-2 transition-all duration-500 z-10 
+                       ${scrollProgress > ((i + 0.2) * 45) 
+                         ? 'bg-red-500 border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)] scale-110' 
+                         : 'bg-[#050505] border-white/20'}`}
+                     ></div>
+                     
+                     <div className={`transition-all duration-700 transform ${scrollProgress > ((i + 0.2) * 45) ? 'opacity-100 translate-x-0' : 'opacity-30 translate-x-4'}`}>
+                       <span className="text-xs font-bold text-red-500 mb-1 block uppercase tracking-wider">{exp.year}</span>
+                       <h4 className="text-white font-bold text-xl">{exp.role}</h4>
+                       <p className="text-sm text-neutral-500 mb-2">{exp.company}</p>
+                       <p className="text-neutral-400 text-sm leading-relaxed">{exp.desc}</p>
+                     </div>
+                   </div>
+                 ))}
+               </div>
+             </div>
+          </div>
+
+        </div>
+
+        <div className="space-y-8 sticky top-32">
+           {/* Toolkit - ANIMATED MARQUEE WITH ORIGINAL ICONS */}
+           <div className="bg-neutral-900 border border-white/10 rounded-3xl p-8 overflow-hidden relative marquee-container">
+              <h3 className="text-2xl font-bold text-white mb-8">My Toolkit</h3>
+              
+              {/* Gradient Masks */}
+              <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-neutral-900 to-transparent z-10 pointer-events-none"></div>
+              <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-neutral-900 to-transparent z-10 pointer-events-none"></div>
+
+              {/* Row 1 - Left */}
+              <div className="flex gap-4 mb-4 animate-marquee w-max">
+                 {[
+                   { name: "Meta Ads", icon: <BrandIcons.Meta /> },
+                   { name: "Google Ads", icon: <BrandIcons.Google /> },
+                   { name: "Zoho CRM", icon: <BrandIcons.Zoho /> },
+                   { name: "Pabbly", icon: <BrandIcons.Pabbly /> },
+                   { name: "WordPress", icon: <BrandIcons.WordPress /> },
+                   { name: "Canva", icon: <BrandIcons.Canva /> },
+                   // Duplicates
+                   { name: "Meta Ads", icon: <BrandIcons.Meta /> },
+                   { name: "Google Ads", icon: <BrandIcons.Google /> },
+                   { name: "Zoho CRM", icon: <BrandIcons.Zoho /> },
+                   { name: "Pabbly", icon: <BrandIcons.Pabbly /> },
+                   { name: "WordPress", icon: <BrandIcons.WordPress /> },
+                   { name: "Canva", icon: <BrandIcons.Canva /> },
+                 ].map((tool, i) => (
+                   <ToolPill key={i} tool={tool} />
+                 ))}
+              </div>
+
+              {/* Row 2 - Right */}
+              <div className="flex gap-4 animate-marquee-reverse w-max">
+                 {[
+                   { name: "Analytics", icon: <BrandIcons.Analytics /> },
+                   { name: "Semrush", icon: <BrandIcons.Semrush /> },
+                   { name: "VS Code", icon: <BrandIcons.VSCode /> },
+                   { name: "Figma", icon: <BrandIcons.Figma /> },
+                   { name: "Notion", icon: <BrandIcons.Notion /> },
+                   { name: "ChatGPT", icon: <BrandIcons.OpenAI /> },
+                    // Duplicates
+                   { name: "Analytics", icon: <BrandIcons.Analytics /> },
+                   { name: "Semrush", icon: <BrandIcons.Semrush /> },
+                   { name: "VS Code", icon: <BrandIcons.VSCode /> },
+                   { name: "Figma", icon: <BrandIcons.Figma /> },
+                   { name: "Notion", icon: <BrandIcons.Notion /> },
+                   { name: "ChatGPT", icon: <BrandIcons.OpenAI /> },
+                 ].map((tool, i) => (
+                   <ToolPill key={i} tool={tool} />
+                 ))}
+              </div>
+           </div>
+
+           {/* Certifications / Stats */}
+           <div className="bg-gradient-to-br from-red-900/20 to-black border border-white/10 rounded-3xl p-8">
+              <h3 className="text-2xl font-bold text-white mb-6">By The Numbers</h3>
+              <div className="space-y-6">
+                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <span className="text-neutral-400">Ad Spend Managed</span>
+                    <span className="text-xl font-bold text-white">$2M+</span>
+                 </div>
+                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <span className="text-neutral-400">Leads Generated</span>
+                    <span className="text-xl font-bold text-white">10,000+</span>
+                 </div>
+                 <div className="flex items-center justify-between">
+                    <span className="text-neutral-400">Happy Clients</span>
+                    <span className="text-xl font-bold text-white">50+</span>
+                 </div>
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- SERVICES PAGE (EXPANDED WITH "WORKS MODULE" STYLE) ---
+const ServicesPage = () => (
+  <div className="page-enter pt-32 pb-20 max-w-7xl mx-auto px-6">
+    <div className="text-center mb-16">
+      <h2 className="text-4xl md:text-5xl font-bold mb-4">Services</h2>
+      <p className="text-neutral-400 max-w-2xl mx-auto">Comprehensive solutions to scale your business. I act as your dedicated growth partner, not just a service provider.</p>
+    </div>
+
+    {/* WORKS MODULE STYLE GRID */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+      {services.map((s, i) => (
+        <RevealOnScroll key={i} delay={i * 50}>
+          <div className="group relative bg-neutral-900 border border-white/10 rounded-2xl p-6 flex flex-col items-center text-center h-full transition-all duration-500 hover:bg-red-600 hover:border-red-500 hover:-translate-y-2 overflow-hidden">
+            
+            {/* Icon Container */}
+            <div className="mb-4 text-red-500 transition-colors duration-300 group-hover:text-white">
+               {s.icon}
+            </div>
+            
+            {/* Title */}
+            <h3 className="text-lg font-bold text-white mb-1 transition-colors duration-300">{s.title}</h3>
+            
+            {/* Acronym (if exists) */}
+            {s.acronym && (
+              <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-3 group-hover:text-red-200 transition-colors duration-300">
+                {s.acronym}
+              </span>
+            )}
+            
+            {/* Divider Line (appears on hover) */}
+            <div className="w-0 h-0.5 bg-white/50 mb-3 transition-all duration-500 group-hover:w-12"></div>
+
+            {/* Short Desc (optional, can be hidden for pure icon look) */}
+            <p className="text-xs text-neutral-400 leading-relaxed group-hover:text-white/90 transition-colors duration-300 line-clamp-3">
+              {s.desc}
+            </p>
+
+            {/* View Detail Button (appears on hover) */}
+            <div className="mt-auto pt-4 opacity-0 translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+               <span className="text-xs font-bold text-white flex items-center gap-1">
+                 View Detail <ArrowRight size={12} />
+               </span>
+            </div>
+          </div>
+        </RevealOnScroll>
+      ))}
+    </div>
+
+    <RevealOnScroll>
+      <div className="bg-gradient-to-r from-neutral-900 to-black rounded-3xl p-8 md:p-12 border border-white/10 relative overflow-hidden mb-24">
+         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[length:20px_20px]"></div>
+         <h3 className="text-3xl font-bold text-center mb-12 relative z-10">How I Work</h3>
+         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 relative z-10">
+            {[
+              { step: "1", title: "Understand", icon: <Users /> },
+              { step: "2", title: "Strategy", icon: <Target /> },
+              { step: "3", title: "Optimize", icon: <Layout /> },
+              { step: "4", title: "Ads & SEO", icon: <RocketIcon /> },
+              { step: "5", title: "Automate", icon: <Settings /> },
+              { step: "6", title: "Track", icon: <PieChart /> }
+            ].map((p, i) => (
+              <div key={i} className="flex flex-col items-center text-center group">
+                <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400 mb-4 group-hover:bg-red-600 group-hover:text-white group-hover:border-red-500 transition-all shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                   <AnimatedIcon icon={p.icon} type="pulse" />
+                </div>
+                <h4 className="text-sm font-bold text-white mb-1">{p.title}</h4>
+                <div className="h-1 w-8 bg-white/10 rounded-full mt-2 group-hover:w-full group-hover:bg-red-600 transition-all duration-500"></div>
+              </div>
+            ))}
+         </div>
+      </div>
+    </RevealOnScroll>
+  </div>
+);
+
+// --- WORK PAGE (EXPANDED) ---
+const WorkPage = () => (
+  <div className="page-enter pt-32 pb-20 max-w-7xl mx-auto px-6">
+    <div className="text-center mb-16">
+      <h2 className="text-4xl md:text-5xl font-bold mb-4">Case Studies</h2>
+      <p className="text-neutral-400 max-w-2xl mx-auto">Visual proof of performance. Explore how I've helped diverse businesses achieve their digital goals through tailored strategies.</p>
+    </div>
+
+    <div className="space-y-32">
+      {[
+        { 
+          id: 1, 
+          title: "KKR Linens & Fabrics", 
+          category: "Manufacturing", 
+          image: "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&q=80&w=800", 
+          metrics: ["SEO Ranking #1", "Zoho Automation", "30+ Blogs"], 
+          description: "A complete digital transformation for a traditional manufacturing giant. We started by revamping their legacy website into a high-speed catalog. Then, we implemented an aggressive local SEO strategy targeting keywords like 'hotel linen manufacturer in Chennai', achieving #1 rankings in 3 months. Finally, we automated their inventory and lead management using Zoho, saving their sales team 20+ hours per week." 
+        },
+        { 
+          id: 2, 
+          title: "Genie Edu", 
+          category: "Study Abroad", 
+          image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=800", 
+          metrics: ["2000+ Leads", "Webinar Funnels", "CRM Setup"], 
+          description: "Genie Edu needed consistent, high-quality leads for their study abroad programs. We built a lead generation ecosystem centered around educational webinars. By running targeted Meta ads to webinar landing pages, we nurtured leads through a custom CRM funnel (Zoho), resulting in over 2000 qualified student inquiries and a significant boost in enrollment for the academic year." 
+        },
+        { 
+          id: 3, 
+          title: "Dr. STAR & Castle Dental", 
+          category: "Healthcare", 
+          image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&q=80&w=800", 
+          metrics: ["Video Procedures", "Appointment Ads"], 
+          description: "Trust is the currency of healthcare marketing. For Dr. STAR and Castle Dental, we focused on humanizing the brand. We produced high-quality procedure explanation videos and patient testimonials. These assets were used in localized Meta ad campaigns targeting specific neighborhoods, driving a direct increase in appointment bookings for high-value treatments like implants and braces." 
+        },
+        { 
+          id: 4, 
+          title: "Kodaikanal Travel Agency", 
+          category: "Travel", 
+          image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&q=80&w=800", 
+          metrics: ["Viral Reels", "Package Leads"], 
+          description: "In the competitive travel market, visual storytelling wins. We launched a Reels-first content strategy showcasing the hidden gems of Kodaikanal. Coupled with seasonal lead generation ads for specific tour packages, we reduced the Cost Per Lead (CPL) by 40% while doubling the volume of inquiries during the peak tourist season." 
+        },
+      ].map((project, index) => (
+        <RevealOnScroll key={project.id}>
+          <div className={`flex flex-col md:flex-row gap-16 items-center ${index % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
+            
+            {/* Image Side */}
+            <div className="w-full md:w-1/2 relative group perspective-1000">
+               <div className="absolute inset-0 bg-red-600/20 rounded-3xl blur-2xl group-hover:bg-red-600/30 transition-colors"></div>
+               <div className="relative rounded-3xl overflow-hidden border border-white/10 aspect-[4/3] hover-lift shadow-2xl">
+                  <img src={project.image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                     <p className="text-red-500 font-bold mb-2">Key Metrics</p>
+                     <div className="flex flex-wrap gap-2">
+                        {project.metrics.map((m, i) => (
+                          <span key={i} className="text-xs bg-white/10 px-2 py-1 rounded text-white border border-white/10">{m}</span>
+                        ))}
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Content Side */}
+            <div className="w-full md:w-1/2 space-y-8">
+               <div>
+                 <span className="text-red-500 font-bold tracking-widest text-xs uppercase mb-2 block">{project.category}</span>
+                 <h3 className="text-4xl font-bold text-white mb-4">{project.title}</h3>
+                 <p className="text-lg text-neutral-400 leading-relaxed">{project.description}</p>
+               </div>
+               
+               <div className="grid grid-cols-2 gap-4">
+                  {project.metrics.map((m, i) => (
+                    <div key={i} className="flex items-center gap-3 bg-white/5 p-4 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group">
+                       <AnimatedIcon icon={<CheckCircle className="text-white shrink-0" size={20} />} />
+                       <span className="font-semibold text-white text-sm">{m}</span>
+                    </div>
+                  ))}
+               </div>
+               
+               <div className="pt-6 border-t border-white/10">
+                  <button className="text-white border-b border-red-500 pb-1 hover:text-red-400 transition-colors flex items-center gap-2 w-fit group">
+                    See Strategy <AnimatedIcon icon={<ArrowRight size={16} />} className="group-hover:translate-x-1 transition-transform" />
+                  </button>
+               </div>
+            </div>
+          </div>
+        </RevealOnScroll>
+      ))}
+    </div>
+  </div>
+);
+
+// --- CONTACT PAGE (FIXED & EXPANDED) ---
+const ContactPage = ({ marketingPersona }) => (
+  <div className="page-enter pt-32 pb-20 max-w-7xl mx-auto px-6">
+    <div className="grid lg:grid-cols-2 gap-16">
+       <div>
+          <h2 className="text-5xl font-bold mb-6">Let's grow your <br /> business smartly.</h2>
+          <p className="text-neutral-400 text-lg mb-12">Want leads, branding, a website, or an automated marketing system? I'm ready to help. Fill out the form or reach out directly.</p>
+          
+          <div className="space-y-4">
+             {[
+               { label: "Email", value: marketingPersona.email, icon: <Mail size={24} />, color: "text-red-500", bg: "group-hover:bg-red-600" },
+               { label: "WhatsApp", value: marketingPersona.phone, icon: <MessageCircle size={24} />, color: "text-green-400", bg: "group-hover:bg-green-600" },
+               { label: "Website", value: "www.yourwebsite.com", icon: <Globe size={24} />, color: "text-blue-400", bg: "group-hover:bg-blue-600" },
+               { label: "Location", value: marketingPersona.location, icon: <MapPin size={24} />, color: "text-red-400", bg: "group-hover:bg-red-600" }
+             ].map((item, i) => (
+               <div key={i} className="flex items-center gap-6 group p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-white/20 hover:bg-white/10 transition-all cursor-pointer hover:-translate-y-1 hover:shadow-lg">
+                  <div className={`w-14 h-14 rounded-full bg-black/40 flex items-center justify-center ${item.color} border border-white/10 ${item.bg} group-hover:text-white transition-colors`}>
+                     <AnimatedIcon icon={item.icon} type="wiggle" />
+                  </div>
+                  <div>
+                     <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider mb-1">{item.label}</p>
+                     <p className="text-xl font-bold text-white">{item.value}</p>
+                  </div>
+                  <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity -translate-x-2 group-hover:translate-x-0">
+                    <ArrowRight size={20} className="text-white" />
+                  </div>
+               </div>
+             ))}
+          </div>
+
+          <div className="mt-12 pt-12 border-t border-white/10">
+             <h4 className="text-white font-bold mb-4">Office Hours</h4>
+             <p className="text-neutral-400 text-sm">Monday - Friday: 9:00 AM - 7:00 PM IST</p>
+             <p className="text-neutral-400 text-sm">Saturday: 10:00 AM - 2:00 PM IST</p>
+          </div>
+       </div>
+
+       <div className="bg-neutral-900 border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden h-fit">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-red-600/10 rounded-full blur-2xl"></div>
+          <h3 className="text-2xl font-bold mb-6 relative z-10">Send a Message</h3>
+          <form className="space-y-6 relative z-10">
+             <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-2">
+                   <label className="text-xs text-neutral-400 font-bold uppercase ml-1">Name</label>
+                   <input type="text" placeholder="John Doe" className="w-full bg-black/50 border border-white/10 rounded-xl p-4 text-white focus:border-red-500 outline-none transition-colors" />
+                </div>
+                <div className="space-y-2">
+                   <label className="text-xs text-neutral-400 font-bold uppercase ml-1">Company</label>
+                   <input type="text" placeholder="Acme Inc." className="w-full bg-black/50 border border-white/10 rounded-xl p-4 text-white focus:border-red-500 outline-none transition-colors" />
+                </div>
+             </div>
+             <div className="space-y-2">
+                <label className="text-xs text-neutral-400 font-bold uppercase ml-1">Email Address</label>
+                <input type="email" placeholder="john@example.com" className="w-full bg-black/50 border border-white/10 rounded-xl p-4 text-white focus:border-red-500 outline-none transition-colors" />
+             </div>
+             <div className="space-y-2">
+                <label className="text-xs text-neutral-400 font-bold uppercase ml-1">Service</label>
+                <select className="w-full bg-black/50 border border-white/10 rounded-xl p-4 text-neutral-400 focus:border-red-500 outline-none transition-colors">
+                   <option>Interested in...</option>
+                   <option>Performance Marketing</option>
+                   <option>Website Development</option>
+                   <option>SEO Services</option>
+                   <option>Automation</option>
+                </select>
+             </div>
+             <div className="space-y-2">
+                <label className="text-xs text-neutral-400 font-bold uppercase ml-1">Message</label>
+                <textarea rows="4" placeholder="Tell me about your project goals..." className="w-full bg-black/50 border border-white/10 rounded-xl p-4 text-white focus:border-red-500 outline-none transition-colors"></textarea>
+             </div>
+             <button className="w-full py-4 rounded-xl bg-gradient-to-r from-red-600 to-black font-bold text-white hover:opacity-90 transition-opacity transform active:scale-95 shimmer">Send Message</button>
+          </form>
+       </div>
+    </div>
+  </div>
+);
+
+// --- 5. MAIN APP ---
+
+const Portfolio = () => {
+  const [activePage, setActivePage] = useState('Home');
+  const [scrolled, setScrolled] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [aiInput, setAiInput] = useState('');
+  const [aiResult, setAiResult] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activePage]);
+
+  const generateAiStrategy = async () => {
+    if (!aiInput.trim()) return;
+    
+    setIsGenerating(true);
+    setAiResult('');
+    
+    try {
+      const apiKey = ""; // Runtime provided key
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are an expert Digital Marketing Strategist named Naveen.
+                
+                Analyze this business concept: "${aiInput}".
+                
+                Provide a concise, high-level marketing strategy formatted in Markdown. 
+                Include ONLY these three sections:
+                
+                ### 🎯 Target Audience
+                (Identify 3 key specific personas)
+                
+                ### ⚡ The Hook
+                (One powerful, catchy sentence that sells the value)
+                
+                ### 🚀 Recommended Channels
+                (Top 2 platforms to focus on and why)
+                
+                Keep the tone professional, insightful, and results-oriented.`
+              }]
+            }]
+          })
+        }
+      );
+      
+      const data = await response.json();
+      if (data.candidates && data.candidates[0].content) {
+        setAiResult(data.candidates[0].content.parts[0].text);
+      } else {
+        setAiResult("I couldn't generate a strategy right now. Please try again.");
+      }
+    } catch (error) {
+      console.error("AI Generation Error:", error);
+      setAiResult("Something went wrong. Please check your internet connection.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-white selection:bg-red-500 selection:text-white overflow-x-hidden">
+      <Styles />
+      
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className={`absolute top-0 right-0 w-[600px] h-[600px] bg-red-600/10 rounded-full blur-[120px] transition-all duration-1000 ${activePage === 'Services' ? 'translate-x-0 bg-red-800/10' : 'translate-x-1/2'}`} />
+        <div className={`absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-800/10 rounded-full blur-[120px] transition-all duration-1000 ${activePage === 'Work' ? 'translate-y-0 bg-black/10' : 'translate-y-1/2'}`} />
+      </div>
+      
+      <ParticleBackground />
+
+      <Nav activePage={activePage} setPage={setActivePage} isScrolled={scrolled} openAiModal={() => setIsAiModalOpen(true)} />
+
+      <main className="relative z-10 min-h-screen">
+        {activePage === 'Home' && <HomePage setPage={setActivePage} marketingPersona={marketingPersona} openAiModal={() => setIsAiModalOpen(true)} />}
+        {activePage === 'About' && <AboutPage marketingPersona={marketingPersona} />}
+        {activePage === 'Services' && <ServicesPage />}
+        {activePage === 'Work' && <WorkPage />}
+        {activePage === 'Contact' && <ContactPage marketingPersona={marketingPersona} />}
+      </main>
+
+      {/* AI Strategy Modal */}
+      {isAiModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onClick={() => setIsAiModalOpen(false)}></div>
+          <div className="relative bg-[#0a0a0a] border border-red-500/30 w-full max-w-2xl rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+            <button onClick={() => setIsAiModalOpen(false)} className="absolute top-4 right-4 text-neutral-400 hover:text-white transition-colors">
+              <X size={24} />
+            </button>
+            
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-red-600 to-black rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/20">
+                <Sparkles className="text-white fill-white" size={20} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-white">AI Strategy Generator</h3>
+                <p className="text-sm text-neutral-400">Powered by Gemini • Test my strategic thinking</p>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+              {!aiResult ? (
+                <div className="space-y-6">
+                  <p className="text-neutral-300 leading-relaxed">
+                    Want to see how I think? Enter a business idea or product description below, and I'll generate a quick <strong>Target Audience, Ad Hook, and Channel Strategy</strong> for you instantly.
+                  </p>
+                  <div className="relative group">
+                    <textarea 
+                      value={aiInput}
+                      onChange={(e) => setAiInput(e.target.value)}
+                      placeholder="e.g. A subscription box for organic dog treats called 'BarkBox Organic'..."
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all min-h-[150px] resize-none text-lg placeholder:text-neutral-600"
+                    />
+                    <div className="absolute bottom-4 right-4 text-xs text-neutral-500">
+                       {aiInput.length} chars
+                    </div>
+                  </div>
+                  <button 
+                    onClick={generateAiStrategy}
+                    disabled={isGenerating || !aiInput.trim()}
+                    className="w-full py-4 rounded-xl bg-white text-black font-bold text-lg hover:bg-neutral-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)]"
+                  >
+                    {isGenerating ? (
+                      <><Loader2 className="animate-spin" /> Analyzing Business...</>
+                    ) : (
+                      <><Zap className="fill-black" /> Generate Strategy ✨</>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-6 animate-in slide-in-from-bottom-4 fade-in duration-500">
+                  <div className="prose prose-invert prose-p:text-neutral-300 prose-headings:text-white prose-strong:text-red-400 max-w-none bg-white/5 p-6 rounded-2xl border border-white/5">
+                     <ReactMarkdown>{aiResult}</ReactMarkdown>
+                  </div>
+                  <div className="flex gap-3 pt-4 border-t border-white/10">
+                    <button 
+                      onClick={() => setAiResult('')} 
+                      className="flex-1 py-3 rounded-xl border border-white/20 hover:bg-white/5 transition-colors text-sm font-medium"
+                    >
+                      New Strategy
+                    </button>
+                    <button 
+                      onClick={() => { navigator.clipboard.writeText(aiResult); }} 
+                      className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 transition-colors text-white text-sm font-medium flex items-center justify-center gap-2"
+                    >
+                      <Copy size={16} /> Copy to Clipboard
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- EXPANDED FAT FOOTER --- */}
+      <footer className="border-t border-white/5 bg-black/80 backdrop-blur-md pt-20 pb-10 relative z-10">
+        <div className="max-w-7xl mx-auto px-6">
+           <div className="grid md:grid-cols-4 gap-12 mb-16">
+              
+              {/* Column 1: Brand */}
+              <div className="col-span-1 md:col-span-2">
+                 <h4 className="font-bold text-2xl mb-4 flex items-center gap-2">
+                    <div className="w-8 h-8 bg-gradient-to-tr from-red-600 to-black rounded-lg flex items-center justify-center text-white text-sm">NK</div>
+                    Naveen.
+                 </h4>
+                 <p className="text-neutral-400 text-sm leading-relaxed max-w-xs mb-6">
+                    A performance-driven digital marketer helping businesses scale through data, design, and automation. Let's build your growth engine.
+                 </p>
+                 <div className="flex gap-4">
+                    <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 hover:bg-red-600 hover:text-white transition-all"><Twitter size={18} /></a>
+                    <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 hover:bg-blue-600 hover:text-white transition-all"><Linkedin size={18} /></a>
+                    <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 hover:bg-pink-600 hover:text-white transition-all"><Instagram size={18} /></a>
+                 </div>
+              </div>
+
+              {/* Column 2: Links */}
+              <div>
+                 <h5 className="font-bold text-white mb-6">Quick Links</h5>
+                 <ul className="space-y-3 text-sm text-neutral-400">
+                    {['Home', 'About', 'Services', 'Case Studies', 'Contact'].map((item) => (
+                       <li key={item}><button onClick={() => setActivePage(item === 'Case Studies' ? 'Work' : item)} className="hover:text-red-400 transition-colors">{item}</button></li>
+                    ))}
+                 </ul>
+              </div>
+
+              {/* Column 3: Contact */}
+              <div>
+                 <h5 className="font-bold text-white mb-6">Contact Info</h5>
+                 <ul className="space-y-4 text-sm text-neutral-400">
+                    <li className="flex items-start gap-3">
+                       <Mail size={16} className="mt-1 text-red-400" />
+                       <span>{marketingPersona.email}</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                       <MessageCircle size={16} className="mt-1 text-white" />
+                       <span>{marketingPersona.phone}</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                       <MapPin size={16} className="mt-1 text-red-600" />
+                       <span>{marketingPersona.location}</span>
+                    </li>
+                 </ul>
+              </div>
+           </div>
+
+           <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-neutral-500">
+              <p>© 2025 Naveen. All rights reserved.</p>
+              <div className="flex gap-6">
+                 <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                 <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+              </div>
+           </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default Portfolio;
